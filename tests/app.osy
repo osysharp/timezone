@@ -4,6 +4,6 @@ app ClockKitTests {
   model "model/**/*.osy";
   tests "**/*.test.osy";
   use Osysharp.Identity@0;
-  use Osysharp.TimeZone@0;
+  use Osysharp.TimeZone@1;
   use Osysharp.Ui;
 }

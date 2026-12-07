@@ -18,7 +18,7 @@ principal Mia => Person.Single(p => p.Email == "mia@crumb.test");
 [Test(Bakery)]
 void before_anybody_sets_it_the_clock_is_the_apps_own() {
   runas (Mia) {
-    var clock = TheClock();
+    var clock = AppClock.Current();
     Assert.Equal(TimeZoneInfo.FindSystemTimeZoneById("Europe/Stockholm"), clock.TimeZone);
     Assert.Equal(DayOfWeek.Monday, clock.WeekStart);
   }
@@ -27,7 +27,7 @@ void before_anybody_sets_it_the_clock_is_the_apps_own() {
 [Test(Bakery)]
 void a_day_starts_at_midnight_on_the_teams_wall_and_follows_summer_time() {
   runas (Mia) {
-    var clock = TheClock();
+    var clock = AppClock.Current();
     // 23:30 UTC on 28 March is already 00:30 on the 29th in Stockholm — the night summer time begins.
     Assert.Equal(new DateOnly(2026, 3, 29), clock.DayOf(new DateTime(2026, 3, 28, 23, 30, 0)));
     // Midnight in winter is 23:00 UTC the day before; in summer, 22:00.
@@ -45,7 +45,7 @@ void the_owner_moves_the_clock_and_every_reader_follows() {
     UnitOfWork.Commit();
   }
   runas (Mia) {
-    var clock = TheClock();
+    var clock = AppClock.Current();
     Assert.Equal(TimeZoneInfo.FindSystemTimeZoneById("America/New_York"), clock.TimeZone);
     // 03:00 UTC on 15 July is still the evening of the 14th in New York…
     Assert.Equal(new DateOnly(2026, 7, 14), clock.DayOf(new DateTime(2026, 7, 15, 3, 0, 0)));
@@ -94,7 +94,7 @@ void the_owner_picks_the_time_zone_from_a_list_on_the_settings_page() {
 [Test(Bakery)]
 void the_day_a_week_starts_on_reads_in_the_language_the_app_is_read_in() {
   runas (Mia) {
-    var start = TheClock().WeekStart;
+    var start = AppClock.Current().WeekStart;
     Assert.Equal("Monday", start.Label);
     Session.SetLanguage("sv");
     Assert.Equal("måndag", start.Label);

@@ -1,0 +1,21 @@
+namespace Osysharp.TimeZone;
+
+/// The app's clock, as staff set it. One row, made the first time the settings page is opened; none means the app's
+/// `ClockSetup`. The page is generated: `ClockSettingsPage` at `/settings/clock`, which an app takes over by name.
+[Settings("Time and date", Authorize = ManagesClock, Route = "/settings/clock", Order = 15, Icon = Icons.Clock,
+          Hint = "The time zone the team's days start in, and the day a week starts.",
+          Description = "A day here is a day where the team works: \"today\", a week and a month start at midnight in this time zone, and follow its summer time. Reports count on it, and daily mail goes out by it.",
+          Saved = "Time and date saved.")]
+[SettingsGroup("Clock", "Where the team's day starts and ends, and the first day of a week.")]
+public entity ClockSettings {
+  [Setting("Time zone", Group = "Clock", Hint = "Days, weeks and months start at midnight here.")]
+  TimeZoneInfo TimeZone = TimeZoneInfo.FindSystemTimeZoneById("UTC");
+  [Setting("Weeks start on", Group = "Clock", Hint = "Monday in most of Europe; Sunday or Saturday elsewhere.")]
+  DayOfWeek WeekStart = DayOfWeek.Monday;
+
+  security {
+    // The time is not a secret: a public page may say "open until 17:00" on it, and a background job counts on it.
+    allow read when IsAnonymous || IsAuthenticated;
+    allow create, update when ManagesClock;
+  }
+}

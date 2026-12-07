@@ -38,4 +38,4 @@ component Home() {
 }
 
 /// The date on the bakery's wall now.
-public DateOnly TodayAtTheBakery() { return TheClock().DayOf(DateTime.UtcNow); }
+public DateOnly TodayAtTheBakery() { return AppClock.Current().DayOf(DateTime.UtcNow); }

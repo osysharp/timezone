@@ -1,0 +1,11 @@
+namespace Osysharp.TimeZone;
+
+/// The clock until staff choose one — `app.Clock = new ClockSetup { TimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Stockholm") };`. Without
+/// it, UTC and Monday.
+[AppSetting("Clock")]
+public class ClockSetup {
+  /// The time zone days start in until staff pick one. Must be one of the app's declared zones.
+  public TimeZoneInfo TimeZone = TimeZoneInfo.FindSystemTimeZoneById("UTC");
+  /// The first day of a week until staff pick one.
+  public DayOfWeek WeekStart = DayOfWeek.Monday;
+}

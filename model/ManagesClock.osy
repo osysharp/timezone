@@ -1,0 +1,5 @@
+namespace Osysharp.TimeZone;
+
+/// Who may move the app's clock — the app's admins, unless the app says otherwise:
+/// `policy ManagesClock => RoleGrant.Any(g => g.Member == user && g.Role == AppRole.Lead);`
+virtual policy ManagesClock => IsAdmin;

@@ -1,0 +1,35 @@
+namespace Osysharp.TimeZone;
+
+/// The clock in force: the zone days start in and the day a week starts.
+public class AppClock {
+  public TimeZoneInfo TimeZone = TimeZoneInfo.FindSystemTimeZoneById("UTC");
+  public DayOfWeek WeekStart = DayOfWeek.Monday;
+
+  /// The time on the team's wall at `instant` — what a person in the team's zone reads off their clock.
+  public DateTime Local(DateTime instant) { return TimeZoneInfo.ConvertTimeFromUtc(instant, TimeZone); }
+
+  /// The date on the team's wall at `instant`.
+  public DateOnly DayOf(DateTime instant) { return DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(instant, TimeZone)); }
+
+  /// The instant `day` begins on the team's wall — its midnight, in summer time or not.
+  public DateTime StartOf(DateOnly day) { return TimeZoneInfo.ConvertTimeToUtc(day.ToDateTime(new TimeOnly(0, 0)), TimeZone); }
+
+  /// The first day of the week that holds `day`.
+  public DateOnly WeekOf(DateOnly day) {
+    var back = (((int)day.DayOfWeek - (int)WeekStart) % 7 + 7) % 7;
+    return day.AddDays(-back);
+  }
+
+  /// The app's clock now — staff's choice, else the app's `ClockSetup`.
+  /// need: the business's time zone, what day and time it is where the business is — today's date on its wall, the start
+  /// need: of a day or a week there, a shift or a booking's local time — and the day its week starts
+  //  ⚠ NOT opening hours: the clock keeps a zone and a week start, never when the business is open. That is
+  //    `Osysharp.ServiceHours` (weekly windows, closures, `IsOpen`). A need line is what `osy kits find` ranks by, so a
+  //    claim here that this kit does not keep sent build run 6's "opening hours" search to the wrong kit.
+  public static AppClock Current() {
+    var row = ClockSettings.FirstOrDefault();
+    if (row != null) { return new AppClock { TimeZone = row.TimeZone, WeekStart = row.WeekStart }; }
+    var setup = App.Setting<ClockSetup>();
+    return new AppClock { TimeZone = setup.TimeZone, WeekStart = setup.WeekStart };
+  }
+}

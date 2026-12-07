@@ -8,12 +8,12 @@ winter.
 ![The time zone, picked from the app's own list](docs/clock-picker.png)
 
 ```osy
-use Osysharp.TimeZone@0;
+use Osysharp.TimeZone@1;
 
 policy ManagesClock => IsLead;                                         // required unless your app defines IsAdmin (its default)
 app.Clock = new ClockSetup { TimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Stockholm") };  // optional: the clock until staff pick one
 
-var clock = TheClock();
+var clock = AppClock.Current();
 var today = clock.DayOf(DateTime.UtcNow);          // the date on the team's wall
 var since = clock.StartOf(clock.WeekOf(today));    // this week began here, at midnight
 ```
@@ -29,7 +29,7 @@ var since = clock.StartOf(clock.WeekOf(today));    // this week began here, at m
 
 ![On a phone, in the dark](docs/clock-settings-phone-dark.png)
 
-`use Osysharp.TimeZone@0;` needs `Osysharp.Ui`.
+`use Osysharp.TimeZone@1;` needs `Osysharp.Ui`.
 
 ## Examples
 
@@ -43,7 +43,7 @@ using ClockKitTests;
 [Test(Bakery)]
 void before_anybody_sets_it_the_clock_is_the_apps_own() {
   runas (Mia) {
-    var clock = TheClock();
+    var clock = AppClock.Current();
     Assert.Equal(TimeZoneInfo.FindSystemTimeZoneById("Europe/Stockholm"), clock.TimeZone);
     Assert.Equal(DayOfWeek.Monday, clock.WeekStart);
   }
@@ -60,7 +60,7 @@ using ClockKitTests;
 [Test(Bakery)]
 void a_day_starts_at_midnight_on_the_teams_wall_and_follows_summer_time() {
   runas (Mia) {
-    var clock = TheClock();
+    var clock = AppClock.Current();
     // 23:30 UTC on 28 March is already 00:30 on the 29th in Stockholm — the night summer time begins.
     Assert.Equal(new DateOnly(2026, 3, 29), clock.DayOf(new DateTime(2026, 3, 28, 23, 30, 0)));
     // Midnight in winter is 23:00 UTC the day before; in summer, 22:00.
@@ -86,7 +86,7 @@ void the_owner_moves_the_clock_and_every_reader_follows() {
     UnitOfWork.Commit();
   }
   runas (Mia) {
-    var clock = TheClock();
+    var clock = AppClock.Current();
     Assert.Equal(TimeZoneInfo.FindSystemTimeZoneById("America/New_York"), clock.TimeZone);
     // 03:00 UTC on 15 July is still the evening of the 14th in New York…
     Assert.Equal(new DateOnly(2026, 7, 14), clock.DayOf(new DateTime(2026, 7, 15, 3, 0, 0)));
